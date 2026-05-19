@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Uber Clone — senior frontend monolith
 
-## Getting Started
+**Next.js 16** App Router, **TypeScript**, **Tailwind v4**, **shadcn/ui** (Base UI primitives), **Framer Motion**, **Zustand** (trip state + `sessionStorage` persist), **TanStack Query**, **React Hook Form + Zod**, **Sonner** toasts, **next-themes** (default dark).
 
-First, run the development server:
+Three product surfaces in one deploy:
+
+| Surface | Base path | Notes |
+|---------|-----------|--------|
+| **Passenger** | `/` | Map (MapLibre + OSM), OSRM via BFF, booking lifecycle, raw `ws` demo. |
+| **Driver** | `/driver` | Layout + shells for requests, earnings, heatmap, history. |
+| **Admin** | `/admin` | Sidebar, metrics, trips table — gated by mock `uc_session` cookie. |
+
+**Auth UI:** `/splash`, `/login`, `/register`, `/forgot-password`, `/verify-otp`, `/complete-profile` — mock login hits `POST /api/v1/auth/login` and sets HttpOnly cookie for admin.
+
+**Apps hub:** `/portals`
+
+## Scripts
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev          # Next (Turbopack)
+npm run dev:ws       # Raw WebSocket demo (port 3001)
+npm run dev:all      # Next + WS together
+npm run lint
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Copy `.env.example` → `.env.local` when needed.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Backend later
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Set `NEXT_PUBLIC_API_BASE_URL` to your gateway; keep or replace `src/app/api/v1/*` route handlers as a BFF.
+- Set `NEXT_PUBLIC_SOCKET_URL` when you add a **Socket.io** server; `src/websocket/socket-io.ts` exposes a lazy singleton.
+- Map stays token-free (MapLibre). For Mapbox/Google, add env + adapter under `src/features/map` without rewriting screens.
 
-## Learn More
+## Docs & ops
 
-To learn more about Next.js, take a look at the following resources:
+- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — layering, state, auth gate, deployment notes.
+- **Docker:** `Dockerfile` (Next `output: "standalone"`).
+- **CI:** `.github/workflows/ci.yml` (lint + build).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Note (Next 16)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Build may log that the `middleware` convention is deprecated in favor of `proxy` — migrate when you adopt the new Next pattern; behavior today still gates `/admin/*`.
